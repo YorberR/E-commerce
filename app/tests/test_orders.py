@@ -12,7 +12,7 @@ def add_to_cart(client, headers, product_id, amount=1):
         params={"amount": amount},
         headers=headers,
     )
-    assert response.status_code == 200, response.text
+    assert response.status_code == 201, response.text
     return response
 
 

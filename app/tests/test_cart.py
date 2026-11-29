@@ -29,7 +29,7 @@ def test_view_cart_starts_empty(client, user_headers):
 def test_add_product_to_cart(client, product, user_headers):
     response = add_to_cart(client, user_headers, product.id, amount=2)
 
-    assert response.status_code == 200, response.text
+    assert response.status_code == 201, response.text
     assert response.json()["item"]["quantity"] == 2
 
     cart = client.get(CART_URL, headers=user_headers).json()
@@ -77,7 +77,7 @@ def test_add_unknown_product(client, user_headers):
 def test_add_invalid_amount(client, product, user_headers):
     response = add_to_cart(client, user_headers, product.id, amount=0)
 
-    assert response.status_code == 400
+    assert response.status_code == 422
 
 
 def test_remove_item_from_cart(client, product, user_headers):

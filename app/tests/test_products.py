@@ -35,7 +35,7 @@ def test_create_successful_product(client, category, admin_headers):
 
     response = client.post(PRODUCTS_URL, json=data, headers=admin_headers)
 
-    assert response.status_code == 200, response.text
+    assert response.status_code == 201, response.text
     body = response.json()
     assert body["name"] == data["name"]
     assert body["price"] == data["price"]
@@ -98,5 +98,5 @@ def test_create_product_without_stock_defaults_to_zero(client, category, admin_h
 
     response = client.post(PRODUCTS_URL, json=data, headers=admin_headers)
 
-    assert response.status_code == 200, response.text
+    assert response.status_code == 201, response.text
     assert response.json()["stock"] == 0

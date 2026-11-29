@@ -24,7 +24,7 @@ def test_create_successful_category(client, admin_headers):
         headers=admin_headers,
     )
 
-    assert response.status_code == 200, response.text
+    assert response.status_code == 201, response.text
     body = response.json()
     assert body["name"] == "Electronics"
     assert "id" in body

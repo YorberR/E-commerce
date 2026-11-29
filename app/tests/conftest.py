@@ -33,7 +33,7 @@ from models.order import Shopping_cart, Shopping_cart_item, Order, Order_detail 
 ADMIN_EMAIL = "admin@test.com"
 ADMIN_PASSWORD = "admin123"
 USER_EMAIL = "user@test.com"
-USER_PASSWORD = "user123"
+USER_PASSWORD = "user1234"
 OTHER_EMAIL = "other@test.com"
 OTHER_PASSWORD = "other123"
 

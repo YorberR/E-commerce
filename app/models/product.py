@@ -6,6 +6,7 @@ from sqlalchemy import (
     Integer,
     Numeric,
     String,
+    Text,
 )
 from sqlalchemy.orm import relationship
 
@@ -20,8 +21,8 @@ class Product(Base):
     )
 
     id = Column(Integer, primary_key=True, index=True)
-    name = Column(String, index=True, nullable=False)
-    description = Column(String, nullable=True)
+    name = Column(String(255), index=True, nullable=False)
+    description = Column(Text, nullable=True)
     price = Column(Numeric(10, 2), nullable=False)
     in_stock = Column(Boolean, default=True, nullable=False)
     category_id = Column(

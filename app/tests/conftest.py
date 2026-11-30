@@ -1,10 +1,13 @@
 """Shared fixtures for the test suite.
 
-Every test runs against an in-memory SQLite database, so it never touches
-the PostgreSQL database or leaves data behind. Users and tokens are created
-automatically: no need to paste tokens by hand into each test file.
+Every test runs against an isolated database, so it never touches the
+development database or leaves data behind. SQLite in memory is the default;
+set TEST_DATABASE_URL to run the same suite against MariaDB/MySQL. Users and
+tokens are created automatically: no need to paste tokens by hand into each
+test file.
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -16,7 +19,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.pool import StaticPool
+from sqlalchemy.pool import NullPool, StaticPool
 
 from db.database import Base
 from deps.deps import get_db
@@ -39,22 +42,40 @@ OTHER_PASSWORD = "other123"
 
 
 @pytest.fixture()
-def db_session():
-    """Session bound to an isolated in-memory SQLite database per test."""
-    engine = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
-    Base.metadata.create_all(bind=engine)
-    TestingSessionLocal = sessionmaker(bind=engine, autoflush=False)
+def db_engine():
+    """Isolated database per test.
+
+    SQLite in memory is the default. Set TEST_DATABASE_URL to run the same
+    suite against a real MariaDB/MySQL database.
+    """
+    test_url = os.getenv("TEST_DATABASE_URL")
+    if test_url:
+        engine = create_engine(test_url, poolclass=NullPool)
+        Base.metadata.drop_all(bind=engine)
+        Base.metadata.create_all(bind=engine)
+    else:
+        engine = create_engine(
+            "sqlite://",
+            connect_args={"check_same_thread": False},
+            poolclass=StaticPool,
+        )
+        Base.metadata.create_all(bind=engine)
+
+    try:
+        yield engine
+    finally:
+        Base.metadata.drop_all(bind=engine)
+        engine.dispose()
+
+
+@pytest.fixture()
+def db_session(db_engine):
+    TestingSessionLocal = sessionmaker(bind=db_engine, autoflush=False)
     session = TestingSessionLocal()
     try:
         yield session
     finally:
         session.close()
-        Base.metadata.drop_all(bind=engine)
-        engine.dispose()
 
 
 @pytest.fixture()

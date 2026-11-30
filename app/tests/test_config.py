@@ -45,11 +45,23 @@ def test_database_url_is_built_from_individual_variables():
         DB_USER="user",
         DB_PASSWORD="pass",
         DB_HOST="localhost",
-        DB_PORT=5432,
+        DB_PORT=3306,
         DB_NAME="ecommerce",
     )
 
-    assert settings.database_url == "postgresql+psycopg2://user:pass@localhost:5432/ecommerce"
+    assert settings.database_url == "mysql+pymysql://user:pass@localhost:3306/ecommerce"
+
+
+def test_database_url_escapes_special_characters():
+    settings = make_settings(
+        DB_USER="user",
+        DB_PASSWORD="p@ss:word/with%chars",
+        DB_HOST="localhost",
+        DB_PORT=3306,
+        DB_NAME="ecommerce",
+    )
+
+    assert "p%40ss%3Aword%2Fwith%25chars" in settings.database_url
 
 
 def test_missing_database_configuration_raises():
